@@ -1416,7 +1416,7 @@ function musicTick(){
 function duckMusic(g){if(!ac||!bus?.music||g<.7)return;let now=ac.currentTime,q=bus.music.gain,v=music.vol??.6;q.cancelScheduledValues(now);q.setTargetAtTime(v*(g>1?.4:.62),now,.02);q.setTargetAtTime(v,now+.22,.3)}
 // 첫 클릭, 터치, 키 입력에 소리를 켠다. 직접 끈 뒤에는 다시 켜지 않는다.
 function firstSound(e){if(e.type==='keydown'&&/^(Tab|Shift|Control|Alt|Meta)/.test(e.key))return;for(let n of ['pointerup','click','keydown'])removeEventListener(n,firstSound,true);if(e.target?.id==='audio'||e.target?.closest?.('#audio')||sound)return;audioOn();$('audio').textContent='소리 켬'}
-for(let n of ['pointerup','click','keydown'])addEventListener(n,firstSound,true);
+
 document.addEventListener('visibilitychange',()=>{if(ac&&document.hidden)ac.suspend()});
 // 화면이 멈추지 않도록 쉬는 틈에 조금씩 미리 만든다
 if(window.requestIdleCallback&&!navigator.webdriver){let song=null,list=null;const work=q=>{if(!list){list=Object.keys(recipe).flatMap(takesOf);song=composeSong(AUDIO)}do{if(list.length)synth(list.shift());else if(song.next().done)return}while(q.timeRemaining()>12);requestIdleCallback(work,{timeout:400})};requestIdleCallback(work,{timeout:900})}
