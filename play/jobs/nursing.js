@@ -3310,6 +3310,10 @@ const layerOf=phase=>{for(let s of bgs)runAs(s,()=>castLayer(phase));castLayer(p
 function sheet(k,fn){let cv=host.sheets[k];v=cv;c=ctx=host.pens[k];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,cv.width,cv.height);if(fn){c.save();c.translate(-seen[0],-seen[1]);try{fn()}finally{c.restore()}}}
 function hero(){let time=clock,age=t,a=aim;bgHero(time);layerOf('mid');
  group(x,y,0,1,()=>{let st={m,level,walking,gait,phase:gaitPhase,hits:B(),span:span(),live,hip:hipYaw},one=(o={},ang)=>drawHero(o.time??time,o.age??age,ang??yaw,{...st,...o});c.save();stateBack(time);heroPass(one,age,a,time);stateFront(time);c.restore()})}
+// 직업의 그리는 코드가 타격 순간의 멈춤을 이 시간(ms)으로 줄인다. 0이면 줄이지 않는다.
+const STOPMAX=0;
+// 주인공의 점에서 왼쪽, 위, 오른쪽, 아래로 그림이 닿는 가장 먼 거리보다 넉넉한 값(px). t_near.py로 잰다.
+const NEAR=[72,96,72,52];
 const shows=()=>m!==11||bgs.length>0,drawn=[false,false,false];
 initBattle();attackAt=1e12;
 const api={
@@ -3332,11 +3336,17 @@ const api={
   if(frozen>0)frozen=max(0,frozen-dt);else{let x0=x,y0=y;update(dt);attackAt=1e12;
    // 에너지 음료처럼 걸음만 빨라지는 것은 그냥 걸을 때만 곱한다.
    if(fast!==1&&m===11){x=x0+(x-x0)*fast;y=y0+(y-y0)*fast}}
+  if(STOPMAX&&live&&frozen>STOPMAX)frozen=STOPMAX;
   for(let id of struckBy.keys())if(id!==uid&&!bgs.some(s=>s.uid===id))struckBy.delete(id);
   let out={d:[R((x-px)*1000)/1000,R((y-py)*1000)/1000],a:R(yaw*100)/100,m,w:walking?1:0};
   if(began.length){out.s=began;began=[]}
   if(hits.length)out.h=hits;if(pushed.size)out.k=[...pushed].map(([id,p])=>[id,R(p[0]*100)/100,R(p[1]*100)/100]);
   let p=poses();if(p.length)out.p=p;return JSON.stringify(out)},
+ // 그리지 않을 때 카메라의 자리만 알린다. 소리의 왼쪽, 오른쪽에 쓴다.
+ see(cx,cy){seen=[cx,cy]},
+ // 기술 없이 서 있거나 걷는 중이면 그림은 주인공 둘레(near)에만 있다.
+ still:()=>!shows()&&!stateOn()&&!(shield>0)&&!(typeof ride!=='undefined'&&ride), // ride: 태엽 기사가 거신에 탄 동안
+ near(){let u=R(x-seen[0]),w=R(y-seen[1]);return [max(0,u-NEAR[0]),max(0,w-NEAR[1]),min(W,u+NEAR[2]),min(H,w+NEAR[3])]},
  // 카메라의 왼쪽 위와 그릴 장. 그린 장의 번호를 비트로 돌려준다(1 바닥, 2 몸, 4 앞).
  draw(cx,cy,part=7){seen=[cx,cy];let on=shows(),bits=0;
   if(part&1){if(on){sheet(0,()=>layerOf('back'));bits|=1}else if(drawn[0]){sheet(0);bits|=1}drawn[0]=on}
